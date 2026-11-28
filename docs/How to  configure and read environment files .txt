@@ -1,0 +1,12 @@
+1. give "how to configure and read environment files in my framework" prompt in CHATGPT it will give all the steps
+2. Command to run partciular test which is having tag as '@smoke'  as below:
+    npx cross-env ENVIRONMENT=qa npx playwright test --grep "@smoke"
+Here ENVIRONMENT is the name as in the given code below in Playwright.config.ts file
+
+Code:
+const environment = process.env.ENVIRONMENT || 'qa';
+ dotenv.config({ 
+  //path: path.resolve(__dirname, '.env') 
+   path: path.resolve(process.cwd(), `.env.${environment}`)
+});
+    

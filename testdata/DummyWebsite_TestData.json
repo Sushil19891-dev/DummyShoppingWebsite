@@ -1,0 +1,8 @@
+{
+    "LoginCred": {
+       "url":"https://sqatools.in/dummy-ecommerce-website/#/login",
+        "username":"testuser",
+        "password":"Test@123" ,
+        "HeaderText":"Dummy E-commerce Website"
+    }
+}

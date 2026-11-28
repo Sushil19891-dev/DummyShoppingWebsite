@@ -1,0 +1,157 @@
+1. Give the prompt as 'how to configure and use Allure report in my framework' in ChatGPT
+
+Steps to install and configure Allure reports
+ 1. Install Allure packages - npm install -D allure-playwright
+ 2. Also install the Allure command-line tool: - npm install -D allure-commandline
+ 3. Configure Playwright
+    Open your existing playwright.config.ts.
+    
+    Add the Allure reporter inside reporter.
+            import { defineConfig, devices } from '@playwright/test';
+            import dotenv from 'dotenv';
+            import path from 'path';
+
+            const environment = process.env.TEST_ENV || 'qa';
+
+            dotenv.config({
+                path: path.resolve(process.cwd(), `.env.${environment}`)
+            });
+
+            export default defineConfig({
+
+                testDir: './tests',
+
+                reporter: [
+                    ['list'],
+                    ['allure-playwright']
+                ],
+
+                use: {
+                    baseURL: process.env.BASE_URL,
+                    trace: 'on-first-retry',
+                    screenshot: 'only-on-failure',
+                    video: 'retain-on-failure'
+                }
+
+        });
+4. Run your Playwright tests
+   Now execute your existing test command:
+    npx playwright test --grep "@smoke" --headed --project=chromium
+
+
+   If you are using your QA environment:
+   npx cross-env TEST_ENV=qa npx playwright test --grep "@smoke" --headed --project=chromium
+
+
+5. After execution, Allure automatically creates a folder:
+     allure-results/
+     This folder contains raw test execution results. It is not the final HTML report.
+
+5. Generate the Allure HTML report
+    There are two CLI approaches. I recommend the newer Allure Report 3 npm package for a new setup.
+
+    If you have installed allure-commandline as in the earlier instructions, you can instead use the classic Allure 2 commands shown below.
+
+    Recommended: Allure Report 3
+
+    Install:
+    npm install -D allure
+
+
+    Generate the report:
+    npx allure generate
+
+
+    Open the report:
+    npx allure open allure-report
+
+
+    Alternative: Allure Report 2 (allure-commandline)
+    allure generate allure-results --clean -o allure-report
+
+
+    allure open allure-report
+
+
+    Don't mix the two CLI approaches.
+
+6. Add environment information to Allure
+        Since your framework supports QA, UAT and Production, it is useful to display the environment in your report.
+
+        Add this configuration to your Allure reporter:
+        reporter: [
+            ['list'],
+            [
+                'allure-playwright',
+                {
+                    resultsDir: 'allure-results',
+                    environmentInfo: {
+                        Environment: process.env.TEST_ENV || 'qa',
+                        NodeVersion: process.version,
+                        Browser: 'Chromium'
+                    }
+                }
+            ]
+        ],
+
+
+        This helps identify which environment was used for a test execution.
+
+7. Expected framework structure
+        PlaywrightFramework
+        │
+        ├── Fixture
+        │   └── BaseFixture.ts
+        │
+        ├── pages
+        │   └── LoginPage.ts
+        │
+        ├── testdata
+        │   └── DummyWebsite_TestData.json
+        │
+        ├── utils
+        │   ├── ExcelUtils.ts
+        │   └── JsonUtils.ts
+        │
+        ├── tests
+        │   └── LoginTest.spec.ts
+        │
+        ├── allure-results
+        │
+        ├── allure-report
+        │
+        ├── .env.qa
+        ├── .env.uat
+        ├── playwright.config.ts
+        ├── package.json
+        └── tsconfig.json
+
+
+        Add these to .gitignore:
+        allure-results/
+        allure-report/
+---------------------------------------------
+
+If we have already run the test and 'allure-report' and 'allure-results' folder is already generated then follow steps to genearte the fresh report
+
+Run this command:
+npx allure generate --clean
+
+
+This will:
+1. Remove the previous generated report files.
+2. Generate a fresh report using the latest allure-results.
+3. Avoid conflicts with old report files.
+Then open the report
+npx allure open allure-report
+
+
+Your complete workflow
+# 1. Execute Playwright tests
+npx cross-env TEST_ENV=qa npx playwright test --grep "@smoke" --headed --project=chromium
+
+# 2. Generate fresh Allure report
+npx allure generate --clean
+
+# 3. Open Allure report
+npx allure open allure-report
