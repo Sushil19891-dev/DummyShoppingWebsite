@@ -1,0 +1,118 @@
+
+name: Playwright Automation Pipeline
+
+on:
+  workflow_dispatch:
+    inputs:
+      browser:
+        description: 'Select Browser'
+        required: true
+        type: choice
+        options:
+          - chromium
+          - firefox
+
+      environment:
+        description: 'Select Environment'
+        required: true
+        type: choice
+        options:
+          - qa
+          - uat
+
+      test_type:
+        description: 'Select Test Suite'
+        required: true
+        type: choice
+        options:
+          - Smoke
+          - All
+
+permissions:
+  contents: read
+
+jobs:
+  playwright-tests:
+    name: Playwright Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Install Selected Browser
+        run: npx playwright install --with-deps ${{ inputs.browser }}
+
+      # Create the selected environment file from GitHub Secrets
+      - name: Configure Environment
+        shell: bash
+        env:
+          QA_ENV_FILE: ${{ secrets.QA_ENV_FILE }}
+          UAT_ENV_FILE: ${{ secrets.UAT_ENV_FILE }}
+        run: |
+          if [ "${{ inputs.environment }}" = "qa" ]; then
+            printf '%s' "$QA_ENV_FILE" > .env.qa
+          else
+            printf '%s' "$UAT_ENV_FILE" > .env.uat
+          fi
+
+      - name: Run Playwright Tests
+        id: run-tests
+        shell: bash
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          set +e
+
+          if [ "${{ inputs.test_type }}" = "Smoke" ]; then
+            npx playwright test --project=${{ inputs.browser }} --grep "@smoke"
+          else
+            npx playwright test --project=${{ inputs.browser }}
+          fi
+
+          TEST_EXIT_CODE=$?
+          echo "exit_code=$TEST_EXIT_CODE" >> "$GITHUB_OUTPUT"
+
+          exit 0
+
+      - name: Generate Allure Report
+        if: always()
+        run: npx allure generate allure-results --clean -o allure-report
+
+      - name: Upload Allure Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Allure-Report-${{ inputs.environment }}-${{ inputs.browser }}-${{ github.run_number }}
+          path: allure-report/
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Upload Playwright Test Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Playwright-Test-Results-${{ github.run_number }}
+          path: |
+            test-results/
+            allure-results/
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Set Final Pipeline Status
+        if: always()
+        run: |
+          if [ "${{ steps.run-tests.outputs.exit_code }}" != "0" ]; then
+            echo "Playwright tests failed."
+            exit 1
+          fi
+          echo "Playwright tests passed."
