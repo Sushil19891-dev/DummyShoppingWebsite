@@ -5,12 +5,11 @@ import * as Data from '../testdata/DummyWebsite_TestData'
 test.describe("Checkout Page Test Cases",()=>{
 
     test.beforeEach("Login to website",async({Pmanager})=>{
-   
-               await Pmanager.loginpage.navigate(Data.LoginCred.url);
-                   await Pmanager.loginpage.performLogin(Data.LoginCred.username,Data.LoginCred.password);
-                   const ActualHeader = await Pmanager.loginpage.headerTitle();
-                   const ExpectedHeader = Data.LoginCred.HeaderText;
-                   expect(ActualHeader).toBe(ExpectedHeader);
+     await Pmanager.loginpage.navigate(process.env.BASE_URL!);
+           await Pmanager.loginpage.performLogin(process.env.USERNAME!,process.env.PASSWORD!);
+           const ActualHeader = await Pmanager.loginpage.headerTitle();
+           const ExpectedHeader = Data.LoginCred.HeaderText;
+           expect(ActualHeader).toBe(ExpectedHeader);
        })
 
        test("Verify whether the shopping cart has same item as added from Products page",async({Pmanager})=>{

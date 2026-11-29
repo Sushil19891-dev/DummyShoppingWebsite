@@ -6,11 +6,11 @@ test.describe ('Inventory Page Test Cases',async()=>{
 
     test.beforeEach("Login to website",async({Pmanager})=>{
 
-            await Pmanager.loginpage.navigate(Data.LoginCred.url);
-                await Pmanager.loginpage.performLogin(Data.LoginCred.username,Data.LoginCred.password);
-                const ActualHeader = await Pmanager.loginpage.headerTitle();
-                const ExpectedHeader = Data.LoginCred.HeaderText;
-                expect(ActualHeader).toBe(ExpectedHeader);
+            await Pmanager.loginpage.navigate(process.env.BASE_URL!);
+                  await Pmanager.loginpage.performLogin(process.env.USERNAME!,process.env.PASSWORD!);
+                  const ActualHeader = await Pmanager.loginpage.headerTitle();
+                  const ExpectedHeader = Data.LoginCred.HeaderText;
+                  expect(ActualHeader).toBe(ExpectedHeader);
     })
 
     test("Add item to cart and verify the message", { tag: '@Smoke' }, async({Pmanager})=>{
