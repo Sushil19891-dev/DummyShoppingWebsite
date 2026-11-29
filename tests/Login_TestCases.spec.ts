@@ -18,9 +18,9 @@ test("Login with valid credintias",async({Pmanager})=>{
 
 
     test("Login with valid crdentials through excel",async({Pmanager})=>{
-        const exceldata = Pmanager.utils.readExcelData('D:\\GitCode\\GTM_PlaywrightTS_BATCH17\\SushilP\\DummyShoppingWebSite\\testdata\\TestData.xlsx','LoginData');
+        const exceldata = Pmanager.utils.readExcelData('E:\\DummyShoppingWebSite\\testdata\\TestData.xlsx','LoginData');
         await Pmanager.loginpage.navigate(Data.LoginCred.url);
-        await Pmanager.loginpage.performLogin(String(exceldata[0].Username),String(exceldata[0].Password));
+        await Pmanager.loginpage.performLogin(String(exceldata[0].username),String(exceldata[0].password));
         const ActualHeader = await Pmanager.loginpage.headerTitle();
         const ExpectedHeader = Data.LoginCred.HeaderText;
         expect(ActualHeader).toBe(ExpectedHeader);
