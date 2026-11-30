@@ -39,7 +39,7 @@ test("Login with valid credintias",async({Pmanager})=>{
 
     test("Login with valid credentials through ENV",async({Pmanager})=>{
         await Pmanager.loginpage.navigate(process.env.BASE_URL!);
-        await Pmanager.loginpage.performLogin(process.env.USERNAME!,process.env.PASSWORD!);
+        await Pmanager.loginpage.performLogin(process.env.APPUSERNAME!,process.env.APPPASSWORD!);
         const ActualHeader = await Pmanager.loginpage.headerTitle();
         const ExpectedHeader = Data.LoginCred.HeaderText;
         expect(ActualHeader).toBe(ExpectedHeader);

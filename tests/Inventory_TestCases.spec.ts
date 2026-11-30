@@ -7,13 +7,13 @@ test.describe ('Inventory Page Test Cases',async()=>{
     test.beforeEach("Login to website",async({Pmanager})=>{
 
             await Pmanager.loginpage.navigate(process.env.BASE_URL!);
-                  await Pmanager.loginpage.performLogin(process.env.USERNAME!,process.env.PASSWORD!);
+                  await Pmanager.loginpage.performLogin(process.env.APPUSERNAME!,process.env.APPPASSWORD!);
                   const ActualHeader = await Pmanager.loginpage.headerTitle();
                   const ExpectedHeader = Data.LoginCred.HeaderText;
                   expect(ActualHeader).toBe(ExpectedHeader);
     })
 
-    test("Add item to cart and verify the message", { tag: '@Smoke' }, async({Pmanager})=>{
+    test("Add item to cart and verify the message", async({Pmanager})=>{
 
         await Pmanager.inventorypage.additem(Data.Products.item)
         const actualProductName = await Pmanager.inventorypage.itemMessage();

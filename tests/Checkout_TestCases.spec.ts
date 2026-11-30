@@ -7,7 +7,7 @@ test.describe("Checkout Test Case Suite",async()=>{
         test.beforeEach("Login to website",async({Pmanager})=>{
        
                       await Pmanager.loginpage.navigate(process.env.BASE_URL!);
-                            await Pmanager.loginpage.performLogin(process.env.USERNAME!,process.env.PASSWORD!);
+                            await Pmanager.loginpage.performLogin(process.env.APPUSERNAME!,process.env.APPPASSWORD!);
                             const ActualHeader = await Pmanager.loginpage.headerTitle();
                             const ExpectedHeader = Data.LoginCred.HeaderText;
                             expect(ActualHeader).toBe(ExpectedHeader);
